@@ -1,0 +1,15 @@
+[*] obfuscator: Luraph v15 (detected, 1.00)
+[*] tracing work/input/protected.luau (run 1)...
+[*] script loadstring'd 1 new VM chunk(s); instrumenting and re-running
+[*] tracing work/input/protected.luau (run 2)...
+[*] constants decoded on request: calls=0 decoded=0 in 0.0s, 0 buffer patches
+[+] wrote work/output/alternative_recovered.luau
+[+] wrote work/output/alternative_recovered.protos.json
+[+] wrote work/output/alternative_recovered.chunk_114175_2004171602.luau
+D:\a\chatgpt\chatgpt\alternative\deobf\ir.py:182: SyntaxWarning: invalid escape sequence '\%'
+  return '"%s"' % "".join(chr(c) if 32 <= c < 127 and c not in (34, 92) else "\%d" % c for c in v)
+[*] devirt round 1: 0 functions (0 walked), 0 unlifted blocks, 0 new constant requests (0.5s)
+[*] devirtualizing (round 1)...
+[*]   0 functions, 0 unlifted blocks, 0 unstructured jumps, 0 new constant requests (0.1s)
+[+] wrote work/output/alternative_recovered.devirt.luau
+[*] run status: aborted: endless loop in the script's own code (no environment access)

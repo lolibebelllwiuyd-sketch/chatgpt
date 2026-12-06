@@ -12,14 +12,16 @@ permissions: {}
 
 jobs:
   recover:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 45
     permissions: {}
     steps:
       - name: Prepare workspace
+        shell: bash
         run: mkdir -p work/input work/output
 
       - name: Download the committed input
+        shell: bash
         run: |
           curl --fail --location --retry 3 \
             "https://raw.githubusercontent.com/lolibebelllwiuyd-sketch/chatgpt/main/input/protected.luau" \
@@ -37,9 +39,11 @@ jobs:
           python-version: "3.12"
 
       - name: Get the Luraph v15 recovery tool
+        shell: bash
         run: git clone --depth 1 https://github.com/caomod2077/Deobfuscator-Luraph-V15.git tool
 
       - name: Detect obfuscator
+        shell: bash
         run: node tool/deob.js work/input/protected.luau --detect
 
       - name: Run recovery

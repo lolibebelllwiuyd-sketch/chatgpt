@@ -1,0 +1,7 @@
+
+[*] processing /home/runner/work/chatgpt/chatgpt/work/input/protected.luau
+[*] obfuscator: Luraph v15 (detected, 1.00)
+[!] AST parse failed: not valid Luau: spawnSync /home/runner/work/chatgpt/chatgpt/tool/bin/luau-ast ENOENT
+[!] failed on protected.luau: not valid Luau: spawnSync /home/runner/work/chatgpt/chatgpt/tool/bin/luau-ast ENOENT
+
+[*] done: 0 succeeded, 1 failed out of 1

@@ -1,0 +1,110 @@
+name: Recover Luraph v15 source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "input/protected.luau"
+      - ".github/workflows/recover.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: {}
+    steps:
+      - name: Prepare workspace
+        run: mkdir -p work/input work/output
+
+      - name: Download the committed input
+        run: |
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/lolibebelllwiuyd-sketch/chatgpt/main/input/protected.luau" \
+            --output work/input/protected.luau
+          test -s work/input/protected.luau
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Get the Luraph v15 recovery tool
+        run: git clone --depth 1 https://github.com/caomod2077/Deobfuscator-Luraph-V15.git tool
+
+      - name: Detect obfuscator
+        run: node tool/deob.js work/input/protected.luau --detect
+
+      - name: Run recovery
+        shell: bash
+        run: |
+          set +e
+          node tool/deob.js work/input/protected.luau \
+            --output work/output/recovered.luau \
+            --timeout 1200 --budget 1200 --debug 2>&1 | tee work/output/recovery.log
+          status=${PIPESTATUS[0]}
+          echo "$status" > work/output/exit-code.txt
+          if [ ! -s work/output/recovered.luau ]; then
+            printf 'No recovered source was produced. Check recovery.log and exit-code.txt.\n' \
+              > work/output/RECOVERY_FAILED.txt
+          fi
+          exit 0
+
+      - name: Upload recovery result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: luraph-recovery-result
+          path: work/output/
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish:
+    needs: recover
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Download recovery artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: luraph-recovery-result
+          path: artifact
+        continue-on-error: true
+
+      - name: Publish output and diagnostics
+        shell: bash
+        run: |
+          mkdir -p output
+          if [ -s artifact/recovered.luau ]; then
+            cp artifact/recovered.luau output/recovered.luau
+            printf 'A recovered Luau file was generated. Review it before running it.\n' \
+              > output/STATUS.txt
+          else
+            printf 'Recovery did not produce a recovered.luau file. See recovery.log and exit-code.txt if available.\n' \
+              > output/STATUS.txt
+          fi
+          if [ -d artifact ]; then
+            cp -a artifact/. output/
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/
+          if git diff --cached --quiet; then
+            echo "No output files to publish."
+            exit 0
+          fi
+          git commit -m "Publish Luraph recovery output"
+          git push

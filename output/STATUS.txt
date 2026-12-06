@@ -1,1 +1,1 @@
-Recovery did not produce a recovered.luau file. See recovery.log and exit-code.txt if available.
+Original Luau source was NOT recovered. See output/README.md for the partial behavior trace, extracted VM chunk, and diagnostics.

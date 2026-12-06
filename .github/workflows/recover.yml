@@ -61,6 +61,21 @@ jobs:
           fi
           exit 0
 
+      - name: Generate sandbox behavior trace
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          node tool/deob.js work/input/protected.luau \
+            --no-devirt --strings --output work/output/behavior_trace.luau --debug 2>&1 | tee work/output/trace.log
+          status=${PIPESTATUS[0]}
+          echo "$status" > work/output/trace-exit-code.txt
+          if [ ! -s work/output/behavior_trace.luau ]; then
+            printf 'No behavior trace was produced. Check trace.log.\\n' \
+              > work/output/TRACE_FAILED.txt
+          fi
+          exit 0
+
       - name: Upload recovery result
         if: always()
         uses: actions/upload-artifact@v4

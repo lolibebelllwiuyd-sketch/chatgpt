@@ -76,6 +76,30 @@ jobs:
           fi
           exit 0
 
+      - name: Try independent Python Luraph lifter
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          git clone --depth 1 https://github.com/Dev-Meoz/deobfuscator.git alternative
+          mkdir -p alternative/deobf/bin
+          cp tool/bin/luau.exe alternative/deobf/bin/luau.exe
+          cp tool/bin/luau-ast.exe alternative/deobf/bin/luau-ast.exe
+          python alternative/deobf/deob.py work/input/protected.luau \
+            --output work/output/alternative_recovered.luau --debug \
+            --timeout 300 --budget 300 2>&1 | tee work/output/alternative.log
+          original_status=${PIPESTATUS[0]}
+          echo "$original_status" > work/output/alternative-exit-code.txt
+          chunk=$(find work/output -maxdepth 1 -name 'recovered.chunk_*.luau' -print -quit)
+          if [ -n "$chunk" ]; then
+            python alternative/deobf/deob.py "$chunk" \
+              --output work/output/chunk_lift.luau --debug \
+              --timeout 120 --budget 120 2>&1 | tee work/output/chunk-lift.log
+            chunk_status=${PIPESTATUS[0]}
+            echo "$chunk_status" > work/output/chunk-lift-exit-code.txt
+          fi
+          exit 0
+
       - name: Upload recovery result
         if: always()
         uses: actions/upload-artifact@v4

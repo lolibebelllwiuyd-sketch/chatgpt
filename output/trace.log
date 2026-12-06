@@ -1,0 +1,11 @@
+
+[*] processing D:\a\chatgpt\chatgpt\work\input\protected.luau
+[*] obfuscator: Luraph v15 (detected, 1.00)
+[*] tracing D:\a\chatgpt\chatgpt\work\input\protected.luau (run 1)...
+[*] script loadstring'd 1 new VM chunk(s); instrumenting and re-running
+[*] tracing D:\a\chatgpt\chatgpt\work\input\protected.luau (run 2)...
+[+] wrote work/output/behavior_trace.strings.txt
+[*] run status: aborted: endless loop in the script's own code (no environment access)
+[!] no result for protected.luau
+
+[*] done: 0 succeeded, 1 failed out of 1
